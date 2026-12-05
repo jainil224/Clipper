@@ -1,0 +1,40 @@
+﻿# Secrets / credentials (NEVER commit)
+.env
+.env.*
+!.env.example
+youtube_client.json
+client_secret*.json
+*token*.json
+
+# Local data / generated media (large + personal)
+data/
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual env / caches / backups
+.venv/
+venv/
+env/
+.cache/
+.backup/
+
+# Models / large binaries
+models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,13 @@
+obsws-python>=1.7.0
+faster-whisper>=1.1.0
+numpy>=1.26.0
+opencv-python-headless>=4.10.0
+pillow>=10.0.0
+chat-downloader>=0.2.5
+pytchat>=0.5.5
+yt-dlp>=2024.10.0
+google-api-python-client>=2.140.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+google-genai>=1.0.0
+python-dotenv>=1.0.1

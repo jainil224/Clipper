@@ -1,0 +1,255 @@
+# ==============================================================================
+# GTA 6 AI Clipper - Configuration (config.toml)
+# All settings are documented in plain language.
+# Passwords and API keys belong ONLY in .env, never here.
+# ==============================================================================
+
+[stream]
+# Exact name of the game you stream (always used in titles so AI never guesses wrong)
+game_name = "GTA 6"
+# Language spoken on stream (used for Gemini captions, e.g. "Hinglish" in Roman letters)
+language = "Hindi and English (Hinglish)"
+# Your YouTube channel URL (used to find your live stream & match your Shorts style)
+youtube_channel_url = "https://www.youtube.com/@jainillgaming"
+# Your handle watermark shown at the bottom of every Short (e.g. "@yourhandle")
+handle = "@jainillgaming"
+# Current live stream URL (leave blank to auto-detect from your channel)
+live_stream_url = ""
+
+[obs]
+# "local" if OBS is on this PC, or the LAN IP address if OBS is on another PC
+host = "127.0.0.1"
+# OBS WebSocket server port (default 4455)
+port = 4455
+# Folder where OBS saves Replay Buffer files (can be a local path or \\PC\SharedFolder)
+replay_folder = "D:/clips save"
+# Exact name of your microphone source in OBS Audio Mixer
+mic_source = "Mic/Aux"
+# Exact name of your game audio source in OBS Audio Mixer
+game_audio_source = "Desktop Audio"
+# Whether your stream has a facecam overlay
+has_facecam = true
+# Exact name of your facecam source in the active OBS scene
+facecam_source = "Webcam"
+# Automatically restart OBS Replay Buffer if it stops during a stream
+auto_restart_replay_buffer = true
+
+[triggers]
+# Minimum seconds between two separate clips (triggers within this window merge)
+cooldown_seconds = 40
+# How many seconds BEFORE the moment to include (build-up)
+clip_before_seconds = 38
+# How many seconds AFTER the moment to wait/include (reaction)
+clip_after_seconds = 14
+# How many seconds to save when you press the Save Replay hotkey or "Clip it now"
+hotkey_clip_seconds = 50
+
+[triggers.shout]
+enabled = true
+# How many dB above your normal speaking level counts as a shout (10 = more clips, 15 = fewer)
+db_above_normal = 13.0
+# Minimum loudness floor in dB (shouts quieter than this are ignored)
+min_floor_db = -13.0
+# Only count mic audio above this level when learning your normal speaking voice
+talking_threshold_db = -30.0
+# Rolling window in seconds to learn your normal speaking level
+baseline_window_seconds = 180
+
+[triggers.chat]
+enabled = true
+# Bucket size in seconds for counting chat messages
+bucket_seconds = 10
+# Rolling window in seconds for calculating normal chat speed (median)
+baseline_window_seconds = 180
+# Fire when a bucket is this many times faster than normal median
+spike_multiplier = 2.5
+# Minimum messages in a bucket to count as a spike
+min_messages = 5
+# Ignore the first N minutes of a stream (when everyone says "hi")
+warmup_minutes = 5
+# Chat is delayed by stream latency + typing, so place the moment N seconds earlier
+delay_offset_seconds = 12
+# Hype words trigger: N matching messages in 10 seconds
+hype_word_min_count = 4
+# Hype words must be at least this fraction of messages in that 10s bucket (e.g. 0.33 = 1/3)
+hype_word_min_ratio = 0.33
+hype_words = ["clip", "clip it", "lol", "lmao", "omg", "wtf", "op", "bhai", "😂", "🤣", "🔥", "💀"]
+
+[whisper]
+# Speech model: "large-v3" for NVIDIA GPU, "large-v3-turbo" for CPU
+model = "large-v3"
+# Compute device: "auto", "cuda", or "cpu"
+device = "auto"
+# Minimum pause duration (seconds) to snap clip start/end so words are never cut mid-word
+min_pause_seconds = 0.25
+
+[gemini]
+# Preferred Flash model that accepts audio (empty = auto-pick best available Flash model)
+model = ""
+# Retry delays in minutes when Gemini is busy or rate-limited (never fall back to raw STT)
+retry_delays_minutes = [3, 6, 12, 20, 30]
+
+[vod]
+# TASK 1: clip count is based on the real video length, never a fixed number.
+# Roughly one candidate clip every N minutes of VOD.
+minutes_per_clip = 4.0
+# Always produce at least this many clips (short VODs)
+min_clips = 4
+# Safety cap for very long streams (e.g. 6+ hours)
+max_clips = 60
+# Minimum gap between two candidate moments (seconds)
+moment_spacing_seconds = 45
+
+[virality]
+# TASK 5: only clips rated this or higher unlock the full viral pack
+# (description, viral tags, hashtags, upload tip) and auto-upload.
+viral_ready_min_score = 8
+# An 8+ also needs a real hook and payoff, not just loud audio.
+min_hook_for_viral = 7
+min_payoff_for_viral = 7
+# ...and the blended rubric+signal index must clear this bar.
+min_index_for_viral = 7.5
+# At most this share of one batch may keep an 8+ rank (rest are demoted to 7).
+batch_viral_quota_ratio = 0.2
+# Natural rank spread: when a batch collapses to one score (e.g. all 6/10),
+# stretch real per-clip signal differences into a believable varied spread.
+batch_spread_gain = 1.6
+batch_spread_rich_gain = 1.2
+batch_spread_flat_min = 0.55
+
+[storage]
+# Clips older than this are deleted automatically (records + files).
+# Clips already uploaded to YouTube keep their record and link, only local
+# files are purged and the clip is marked "archived".
+clip_retention_days = 7
+# How often the background cleanup runs while the app is open.
+cleanup_interval_hours = 6
+# Keep the record (title, score, YouTube link) of uploaded clips forever.
+keep_uploaded_clips = true
+
+[trends]
+# TASK 2 + TASK 6: live internet research before writing titles/tags
+# How long a trend result stays fresh before checking the internet again
+cache_minutes = 180
+# Google Trends region for daily trending searches
+geo = "IN"
+# How many top YouTube Shorts to analyse per query
+max_videos = 15
+# Search queries used to find what is trending for this game right now
+search_queries = ["GTA 6 shorts", "GTA 6 hindi shorts", "GTA 6 funny moments"]
+
+[seo]
+# TASK 1: read the real SEO tags of high-view GTA videos and reuse them.
+enabled = true
+# Tags change slowly, so a daily refresh is enough (hours).
+cache_hours = 24
+# How many search results to scan per query before ranking by views.
+max_videos = 15
+# How many of the top-view videos to open for their real tag list (slower, richer).
+detail_videos = 8
+# Ignore videos below this view count - they are not proven winners.
+min_views = 50000
+# How many learned tags to keep in the profile.
+tag_limit = 15
+# Queries used to find the high-view videos to learn from.
+search_queries = ["GTA 6 shorts", "GTA 6 hindi shorts", "GTA 6 funny moments", "GTA 6 gameplay"]
+
+[render]
+width = 1080
+height = 1920
+fps = 30
+# Target audio loudness in LUFS
+target_lufs = -14.0
+# Use NVIDIA NVENC hardware encoder if available
+use_nvenc = true
+# Facecam panel height in pixels (width stays 1080). The game panel gets the rest
+# (1920 - this). The facecam source is small, so a shorter face panel = less
+# upscaling = a visibly crisper face, and more gameplay on screen.
+# 840 = recommended (game panel 1080 px = 1:1 with the source, so gameplay never
+# gets upscaled), 960 = old layout, 720 = maximum face clarity.
+facecam_panel_height = 840
+# Facecam sharpening after upscaling: 0 = off, 0.5 = recommended, 0.8 = strong.
+# Applies an unsharp pass plus an adaptive contrast (cas) pass on the face only.
+face_sharpen = 0.7
+# Encoder quality: lower = sharper face detail and bigger files (x264 CRF / NVENC CQ).
+x264_crf = 18
+nvenc_cq = 20
+# Days to keep raw replay files in data/raw before auto-deleting
+raw_retention_days = 7
+# Censor swear words with stars in captions
+censor_swear_words = true
+# Show a small game tag for the first N seconds
+game_tag_seconds = 2.0
+# Cold-open teaser: the strongest beat of the clip plays at 0:00 so viewers
+# stop scrolling. "move" cuts that beat out of its normal spot (no repetition);
+# "duplicate" leaves the clip intact and flashes the beat at the start.
+teaser_enabled = true
+teaser_mode = "move"
+teaser_auto_enabled = true
+teaser_min_clip_seconds = 20.0
+teaser_min_confidence = 0.12
+teaser_duration_seconds = 2.5
+teaser_text = "WAIT FOR THIS..."
+teaser_reveal_text = "EARLIER..."
+# 0-2s pattern-interrupt hook overlay at the top of the Short (Plan 1)
+hook_overlay_enabled = true
+hook_overlay_seconds = 2.2
+# Seamless loop trim & click-free audio fade (Plan 2)
+seamless_loop = true
+loop_tail_silence_trim = true
+loop_audio_fade_seconds = 0.08
+
+[youtube]
+# TASK 5: auto-upload only clips that also unlock the viral pack (8+)
+auto_upload_min_score = 8
+# PRIVATE-ONLY LOCK: uploads are always private. The uploader ignores any other
+# value here, so a clip can never go public or unlisted by accident.
+privacy_status = "private"
+# When manually uploading a clip that has no covers yet, generate 3 covers and
+# use the selected one as the Short's thumbnail (auto-pipeline only reuses covers
+# that were already generated).
+auto_cover_on_upload = true
+# Upload speed cap in Mbps so your live stream never lags
+upload_cap_mbps = 6.0
+# Maximum automatic uploads in a 24-hour rolling window
+max_daily_uploads = 70
+# TASK 2: after a VOD is clipped, rank every clip and auto-upload the best ones.
+# 0 disables the top-N mode and falls back to the ratio settings below.
+auto_upload_top_n = 10
+# Upload automatically at the end of a VOD run (set false to only fill the queue).
+auto_upload_after_vod = true
+# Legacy ratio mode (used only when auto_upload_top_n = 0):
+vod_candidate_clips = 0
+vod_top_upload = 0
+# Upload this share of the ranked clips (0 disables ratio mode)
+vod_top_upload_ratio = 0.35
+vod_top_upload_min = 3
+vod_top_upload_max = 20
+
+[web]
+host = "127.0.0.1"
+port = 8770
+open_browser = true
+
+[clip_lengths]
+# Plan 8: optimal Short length sweet-spots by category/mood
+short_categories = ["funny", "fail", "rage", "glitch", "shock"]
+short_min_seconds = 11.0
+short_max_seconds = 19.0
+story_min_seconds = 26.0
+story_max_seconds = 42.0
+[covers]
+# Cover / thumbnail generator (1080x1920 JPEG, 3 styles per clip).
+# 95 = crisp; the generator still caps output at YouTube's 2 MB limit.
+quality = 95
+# Hero gamer face-reaction card on the cover.
+face_card = true
+# Where the caption goes: auto | top | middle | bottom (auto = emptiest band).
+caption_band = "auto"
+# Empty = auto-pick the best bundled/Windows display font.
+# Drop a .ttf in assets/fonts/ and name it here to force a specific font.
+font_primary = ""
+font_secondary = ""
+# Score badge: tiered (VIRAL 8+ / HOT 7 / none below 7) | plain | off
+score_badge_style = "tiered"
+viral_badge_min_score = 8
